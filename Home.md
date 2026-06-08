@@ -4,7 +4,10 @@
 
 Build normalized databases from any structured source, query them with FTS5 full-text search, diff across versions to track what changed, and sanitize output with HYGEIA before sharing.
 
-**Author:** [@Indegosblade](https://github.com/Indegosblade) | **Version:** v1.2.0 | **Python:** 3.10+ | **License:** PolyForm Noncommercial | [![CI](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml)
+[![CI](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey?style=flat)
+![License: PolyForm NC](https://img.shields.io/badge/license-PolyForm%20NC-orange?style=flat)
 
 ---
 
