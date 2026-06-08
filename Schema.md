@@ -143,6 +143,6 @@ Two FTS5 virtual tables, auto-synced via triggers on INSERT/UPDATE/DELETE:
 
 ## Schema Version
 
-Current: **3** (v1.1.0)
+Current: **3** (v1.2.0)
 
 Migration chain: v2 → v3 adds `versions` table and provenance columns to all entity tables. Handled automatically by `initialize_database()`.
