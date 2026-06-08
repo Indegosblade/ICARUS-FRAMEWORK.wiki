@@ -10,7 +10,7 @@ Compare two ICARUS databases to find what changed between versions.
 | **DELETION** | Entity exists in old version, not in new |
 | **PROPERTY_CHANGE** | Same entity, different attribute (e.g., binary hash changed) |
 | **STRUCTURAL** | Relationship topology changed — edges moved, not just nodes |
-| **RESOLUTION_CHANGE** | Reserved for Phase 2 entity resolution (never produced in v1) |
+| **RESOLUTION_CHANGE** | Entity resolved differently — atoms re-grouped, bags merged or split |
 
 ## CLI
 
@@ -82,3 +82,25 @@ results = d.entitlement_diff(dangerous_keys=[
 | `.category` | DiffCategory | Classification of this result |
 | `.total_changes` | int | Sum of all changes (added + removed + changed + structural) |
 | `.to_markdown()` | str | Formatted Markdown |
+
+---
+
+## Observation Diffing
+
+Compare observation records between two versions of the same database, or between two pipeline runs in the same database:
+
+```python
+# Cross-database observation diff (via IcarusDiffer)
+with IcarusDiffer("old.db", "new.db") as d:
+    obs_diff = d.observation_diff()
+    print(f"New observations: {len(obs_diff.added)}")
+    print(f"Removed observations: {len(obs_diff.removed)}")
+
+# Same-database observation diff (via IcarusQuery)
+with IcarusQuery("intel.db") as q:
+    diff = q.observation_diff(start_version_id=1, end_version_id=2)
+    for row in diff.as_dicts():
+        print(f"  {row['entity_table']}:{row['entity_id']} — {row['event_type']}")
+```
+
+The observation diff compares individual records by `(entity_table, entity_id, event_type, observed_at)` — so the same entity observed at different times counts as two distinct observations.

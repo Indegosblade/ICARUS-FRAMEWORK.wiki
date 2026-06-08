@@ -1,6 +1,6 @@
 # Schema
 
-ICARUS uses a normalized relational SQLite schema (v3) with FTS5 full-text search indexes and cell-level provenance.
+ICARUS uses a normalized relational SQLite schema (v4) with FTS5 full-text search indexes, cell-level provenance, and entity resolution infrastructure.
 
 ## Entity Tables
 
@@ -122,12 +122,81 @@ Standard keys: `schema_version`, `hygeia_skipped`, `hygeia_warning`
 
 ---
 
+## Event Layer
+
+### observations
+
+| Column | Type | Notes |
+|--------|------|-------|
+| entity_table | TEXT | Target table name (e.g., "daemons", "files") |
+| entity_id | INTEGER | FK to the entity's ID in the target table |
+| observed_at | TEXT | ISO 8601 timestamp |
+| observer | TEXT | What/who recorded this observation |
+| event_type | TEXT | Event classification |
+| properties | TEXT | JSON payload |
+| version_id | INTEGER | FK to versions |
+| confidence | REAL | 0.0–1.0 |
+
+Generic FK pattern — any ontology entity can have observations without schema changes.
+
+---
+
+## Entity Resolution (Atom/Bag/EventLog)
+
+### atoms
+
+| Column | Type | Notes |
+|--------|------|-------|
+| source_version_id | INTEGER | FK to versions (NOT NULL) |
+| entity_type | TEXT | Entity classification |
+| source_key | TEXT | Source-specific identifier |
+| properties | TEXT | JSON property bundle (NOT NULL) |
+| created_at | TEXT | ISO 8601 |
+
+Constraint: `UNIQUE(source_version_id, entity_type, source_key)`. Immutable — never updated after creation.
+
+### bags
+
+| Column | Type | Notes |
+|--------|------|-------|
+| entity_type | TEXT | Entity classification |
+| canonical_key | TEXT | Resolved display name |
+| created_at | TEXT | ISO 8601 |
+| resolved_at | TEXT | When last merge/split occurred |
+| atom_count | INTEGER | Number of atoms in this bag |
+
+### bag_atoms
+
+| Column | Type | Notes |
+|--------|------|-------|
+| bag_id | INTEGER | FK to bags |
+| atom_id | INTEGER | FK to atoms |
+
+Composite primary key: `(bag_id, atom_id)`.
+
+### resolution_event_log
+
+| Column | Type | Notes |
+|--------|------|-------|
+| event_type | TEXT | create, merge, split |
+| bag_id | INTEGER | FK to bags |
+| atom_ids | TEXT | JSON array of atom IDs involved |
+| reason | TEXT | Why this decision was made |
+| confidence | REAL | 0.0–1.0 |
+| operator | TEXT | "auto" or manual identifier |
+| timestamp | TEXT | ISO 8601 |
+
+Append-only — never updated or deleted. Full audit trail.
+
+---
+
 ## FTS5 Search
 
-Two FTS5 virtual tables, auto-synced via triggers on INSERT/UPDATE/DELETE:
+Three FTS5 virtual tables, auto-synced via triggers on INSERT/UPDATE/DELETE:
 
 - **files_fts** — indexes `path`, `filename`, `file_type`
 - **daemons_fts** — indexes `label`, `program`, `mach_services`, `sandbox_profile`
+- **atoms_fts** — indexes `entity_type`, `source_key`, `properties`
 
 ---
 
@@ -143,6 +212,10 @@ Two FTS5 virtual tables, auto-synced via triggers on INSERT/UPDATE/DELETE:
 
 ## Schema Version
 
-Current: **3** (v1.2.0)
+Current: **4** (v2.0.0)
 
-Migration chain: v2 → v3 adds `versions` table and provenance columns to all entity tables. Handled automatically by `initialize_database()`.
+Migration chain:
+- v2 → v3: adds `versions` table and provenance columns to all entity tables
+- v3 → v4: adds `observations`, `atoms`, `bags`, `bag_atoms`, `resolution_event_log` tables + indexes + `atoms_fts` + triggers
+
+Handled automatically by `initialize_database()`.

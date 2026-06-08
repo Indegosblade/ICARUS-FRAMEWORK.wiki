@@ -6,7 +6,7 @@ Build normalized databases from any structured source, query them with FTS5 full
 
 [![CI](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey?style=flat)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat)
 ![License: PolyForm NC](https://img.shields.io/badge/license-PolyForm%20NC-orange?style=flat)
 
 ---
@@ -46,23 +46,27 @@ icarus diff old.db new.db
 
 ---
 
-## Core Features (v1.2.0)
+## Core Features (v2.0.0)
 
+- **Entity resolution** — Atom/Bag/EventLog pattern: immutable atoms, bag merge/split, append-only audit trail
+- **FTS5 blocking index** — candidate generation for entity resolution via tokenized full-text search
+- **Observations event layer** — temporal events attached to any ontology entity
+- **Two-graph architecture** — ontology graph + event graph, joined by cross-graph queries
 - **Multi-platform parsers** — Windows (PE binaries), Linux (ELF binaries, systemd, shared libs), or write your own
 - **Real-world validated** — 177,443 entities across 18 GB of data (Python 3.12 + Chrome + Ubuntu), zero PII
-- **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes (reserved)
+- **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes
 - **Cell-level provenance** — every entity carries source_version_id, confidence, observed_time, marking
 - **HYGEIA integration** — PII sanitization as a pipeline phase, not an afterthought
-- **FTS5 full-text search** — auto-synced via triggers on insert/update/delete
+- **FTS5 full-text search** — 3 auto-synced indexes (files, daemons, atoms)
 - **Checkpoint/resume** — crash at phase N, resume from phase N
-- **21 tests** — schema, query, diff, pipeline, HYGEIA, provenance, security, both parsers
-- **CI** — GitHub Actions: pytest (3.10/3.12/3.13 x ubuntu/windows), ruff, mypy, bandit
+- **43 tests** — schema, query, diff, pipeline, HYGEIA, provenance, parsers, entity resolution, observations
+- **CI** — GitHub Actions: pytest (3.10/3.12/3.13 x ubuntu/windows/macos), ruff, mypy, bandit
 
 ---
 
 ## Schema
 
-Normalized relational model with 8 entity tables, 2 FTS indexes, 3 intelligence views, and cell-level provenance:
+15 normalized tables, 3 FTS indexes, 3 intelligence views, and cell-level provenance:
 
 - **files** — every file (path, size, sha256, type)
 - **binaries** — executable metadata (bundle ID, arch, code signing)
@@ -72,6 +76,9 @@ Normalized relational model with 8 entity tables, 2 FTS indexes, 3 intelligence 
 - **kexts** — kernel extensions (IOKit classes, user clients)
 - **frameworks** — system frameworks (public/private)
 - **versions** — ingest run tracking (run_id, parser, timestamps)
+- **observations** — temporal events on any entity
+- **atoms/bags/bag_atoms** — entity resolution (Atom/Bag pattern)
+- **resolution_event_log** — append-only audit trail
 
 Pre-built views: `v_sandbox_escape_surface`, `v_kernel_attack_surface`, `v_test_binaries`
 
@@ -80,6 +87,7 @@ Pre-built views: `v_sandbox_escape_surface`, `v_kernel_attack_surface`, `v_test_
 ## Pages
 
 - [[Schema]] — Full table definitions, provenance columns, and relationships
+- [[Entity-Resolution]] — Atom/Bag/EventLog pattern, BlockingIndex, observations
 - [[CLI-Reference]] — All commands, flags, and examples
 - [[Parsers]] — Built-in parsers and writing custom ones
 - [[Diffing]] — Five-category cross-version comparison

@@ -60,4 +60,4 @@ icarus diff old.db new.db --output report.md
 | `new` | | Newer database (positional) |
 | `--output` | `-o` | Write report to file (default: stdout) |
 
-The diff report includes all five categories: additions, deletions, property changes, structural changes, and (reserved) resolution changes.
+The diff report includes all five categories: additions, deletions, property changes, structural changes, and resolution changes.
