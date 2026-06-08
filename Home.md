@@ -53,12 +53,14 @@ icarus diff old.db new.db
 - **Observations event layer** — temporal events attached to any ontology entity
 - **Two-graph architecture** — ontology graph + event graph, joined by cross-graph queries
 - **Multi-platform parsers** — Windows (PE binaries), Linux (ELF binaries, systemd, shared libs), or write your own
-- **Real-world validated** — 177,443 entities across 18 GB of data (Python 3.12 + Chrome + Ubuntu), zero PII
+- **Real-world validated** — 293,445 entities across real-world data (full user profile + Python 3.12 + Chrome + Ubuntu), zero PII
 - **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes
 - **Cell-level provenance** — every entity carries source_version_id, confidence, observed_time, marking
 - **HYGEIA integration** — PII sanitization as a pipeline phase, not an afterthought
 - **FTS5 full-text search** — 3 auto-synced indexes (files, daemons, atoms)
 - **Checkpoint/resume** — crash at phase N, resume from phase N
+- **Safe traversal** — `os.walk` with error callbacks, `try/finally` connections. Handles broken symlinks and permission errors.
+- **Pipeline provenance** — auto-finalizes version records with entity_count + completed_at on every run
 - **43 tests** — schema, query, diff, pipeline, HYGEIA, provenance, parsers, entity resolution, observations
 - **CI** — GitHub Actions: pytest (3.10/3.12/3.13 x ubuntu/windows/macos), ruff, mypy, bandit
 
@@ -75,7 +77,7 @@ icarus diff old.db new.db
 - **sandbox_profiles/sandbox_rules** — sandbox operations and filters
 - **kexts** — kernel extensions (IOKit classes, user clients)
 - **frameworks** — system frameworks (public/private)
-- **versions** — ingest run tracking (run_id, parser, timestamps)
+- **versions** — ingest run tracking (run_id, parser, timestamps, entity_count — auto-finalized by pipeline)
 - **observations** — temporal events on any entity
 - **atoms/bags/bag_atoms** — entity resolution (Atom/Bag pattern)
 - **resolution_event_log** — append-only audit trail

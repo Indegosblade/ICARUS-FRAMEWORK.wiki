@@ -6,7 +6,7 @@ ICARUS ships with Windows and Linux parsers. Write custom parsers for any platfo
 
 | Parser | Name | What It Parses |
 |--------|------|---------------|
-| **Windows** | `windows` | Windows application directories — PE binaries (EXE/DLL), architecture detection (x86/x64/arm64), DLL cataloguing |
+| **Windows** | `windows` | Windows application directories — PE binaries (EXE/DLL), architecture detection (x86/x64/arm64), DLL cataloguing. Safe `os.walk` traversal handles broken symlinks and inaccessible paths. |
 | **Linux** | `linux` | Linux filesystem trees — ELF binaries (x86/x86_64/aarch64/arm/riscv), shared libraries (.so), systemd services |
 
 ```bash
@@ -46,18 +46,25 @@ class LinuxParser(BaseParser):
 
     def extract_entities(self, source: Path, db_path: Path) -> Dict[str, Any]:
         """Walk the source, extract entities into the database."""
+        import os
         conn = sqlite3.connect(str(db_path))
         count = 0
-        for f in source.rglob("*"):
-            if f.is_file():
-                rel = "/" + str(f.relative_to(source)).replace("\\", "/")
-                conn.execute(
-                    "INSERT OR IGNORE INTO files (path, filename, size, file_type) VALUES (?,?,?,?)",
-                    (rel, f.name, f.stat().st_size, "other")
-                )
-                count += 1
-        conn.commit()
-        conn.close()
+        try:
+            for dirpath, _dirs, filenames in os.walk(source, onerror=lambda e: None):
+                for fname in filenames:
+                    f = Path(dirpath) / fname
+                    try:
+                        rel = "/" + str(f.relative_to(source)).replace("\\", "/")
+                        conn.execute(
+                            "INSERT OR IGNORE INTO files (path, filename, size, file_type) VALUES (?,?,?,?)",
+                            (rel, f.name, f.stat().st_size, "other")
+                        )
+                        count += 1
+                    except (PermissionError, OSError):
+                        continue
+            conn.commit()
+        finally:
+            conn.close()
         return {"files": count}
 
     def extract_relationships(self, source: Path, db_path: Path) -> Dict[str, Any]:

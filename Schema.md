@@ -116,9 +116,9 @@ Standard keys: `schema_version`, `hygeia_skipped`, `hygeia_warning`
 | run_id | TEXT | UUID for each pipeline run (unique) |
 | parser_name | TEXT | Parser used |
 | source_path | TEXT | Source directory |
-| started_at | TEXT | ISO 8601 start time |
-| completed_at | TEXT | ISO 8601 completion time |
-| entity_count | INTEGER | Entities extracted |
+| started_at | TEXT | ISO 8601 start time (set at pipeline start) |
+| completed_at | TEXT | ISO 8601 completion time (auto-finalized by pipeline) |
+| entity_count | INTEGER | Entities extracted (auto-finalized — summed from ingest stats) |
 
 ---
 
