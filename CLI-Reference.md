@@ -3,26 +3,26 @@
 ## icarus build
 
 ```bash
-# Windows application
-icarus build --source "C:\Program Files\MyApp" --output intel.db --parser windows
+# Auto-detect parser from source contents
+icarus build --source "C:\Program Files\MyApp" --output intel.db
 
-# Linux filesystem
+# Specify parser explicitly
 icarus build --source /usr --output linux.db --parser linux
 
 # Resume interrupted build
-icarus build -s /path/to/data -o intel.db --parser linux
+icarus build -s /path/to/data -o intel.db
 
 # Raw output (no sanitization)
-icarus build -s /path/to/data -o raw.db --parser windows --skip-hygeia
+icarus build -s /path/to/data -o raw.db --skip-hygeia
 ```
 
 | Flag | Short | Description |
 |------|-------|-------------|
-| `--source` | `-s` | Path to data source (required) |
+| `--source` | `-s` | Path to data source directory (required) |
 | `--output` | `-o` | Output database path (required) |
-| `--parser` | `-p` | Parser: `windows`, `linux`, or custom (default: `windows`) |
+| `--parser` | `-p` | Parser: `windows`, `linux`, or custom (default: auto-detect from source) |
 | `--fresh` | | Ignore checkpoints, rebuild from scratch |
-| `--skip-hygeia` | | Skip HYGEIA sanitization. Output will contain raw unsanitized data. Logs `hygeia_skipped=true` to database metadata and prints a loud warning. |
+| `--skip-hygeia` | | Skip HYGEIA sanitization. Logs `hygeia_skipped=true` to database metadata. |
 
 Supports checkpoint/resume — re-run the same command to continue an interrupted build.
 

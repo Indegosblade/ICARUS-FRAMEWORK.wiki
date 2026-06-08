@@ -14,15 +14,16 @@ Build normalized databases from any structured source, query them with FTS5 full
 ## Quick Start
 
 ```bash
-git clone https://github.com/Indegosblade/icarus-framework.git
-cd icarus-framework
-pip install -e .
+pip install git+https://github.com/Indegosblade/icarus-framework.git
 
-# Build (HYGEIA sanitization runs automatically)
-icarus build --source /path/to/rootfs --output intel.db
+# Build — auto-detects parser, HYGEIA sanitization runs automatically
+icarus build --source /path/to/data --output intel.db
 
-# Build without sanitization (raw output)
-icarus build --source /path/to/rootfs --output raw.db --skip-hygeia
+# Or specify parser explicitly
+icarus build --source /usr --output linux.db --parser linux
+
+# Skip sanitization
+icarus build --source /path/to/data --output raw.db --skip-hygeia
 
 # Query
 icarus query intel.db --stats
@@ -56,7 +57,7 @@ icarus diff old.db new.db
 - **Real-world validated** — 293,445 entities across real-world data (full user profile + Python 3.12 + Chrome + Ubuntu), zero PII
 - **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes
 - **Cell-level provenance** — every entity carries source_version_id, confidence, observed_time, marking
-- **HYGEIA integration** — PII sanitization as a pipeline phase, not an afterthought
+- **HYGEIA integration** — PII sanitization as a built-in pipeline phase
 - **FTS5 full-text search** — 3 auto-synced indexes (files, daemons, atoms)
 - **Checkpoint/resume** — crash at phase N, resume from phase N
 - **Safe traversal** — `os.walk` with error callbacks, `try/finally` connections. Handles broken symlinks and permission errors.
