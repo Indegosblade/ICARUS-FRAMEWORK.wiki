@@ -1,15 +1,20 @@
 # Parsers
 
-ICARUS ships with a Windows parser. Write custom parsers for any platform.
+ICARUS ships with Windows and Linux parsers. Write custom parsers for any platform.
 
 ## Built-In Parsers
 
 | Parser | Name | What It Parses |
 |--------|------|---------------|
 | **Windows** | `windows` | Windows application directories — PE binaries (EXE/DLL), architecture detection (x86/x64/arm64), DLL cataloguing |
+| **Linux** | `linux` | Linux filesystem trees — ELF binaries (x86/x86_64/aarch64/arm/riscv), shared libraries (.so), systemd services |
 
 ```bash
+# Windows
 icarus build --source "C:\Program Files\MyApp" --output app.db --parser windows
+
+# Linux
+icarus build --source /usr --output linux.db --parser linux
 ```
 
 ## Writing a Custom Parser

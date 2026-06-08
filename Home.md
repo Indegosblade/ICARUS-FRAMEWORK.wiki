@@ -4,7 +4,7 @@
 
 Build normalized databases from any structured source, query them with FTS5 full-text search, diff across versions to track what changed, and sanitize output with HYGEIA before sharing.
 
-**Author:** [@Indegosblade](https://github.com/Indegosblade) | **Version:** v1.1.0 | **Python:** 3.10+ | **License:** PolyForm Noncommercial
+**Author:** [@Indegosblade](https://github.com/Indegosblade) | **Version:** v1.2.0 | **Python:** 3.10+ | **License:** PolyForm Noncommercial | [![CI](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Indegosblade/icarus-framework/actions/workflows/ci.yml)
 
 ---
 
@@ -43,15 +43,16 @@ icarus diff old.db new.db
 
 ---
 
-## Core Features (v1.1.0)
+## Core Features (v1.2.0)
 
-- **Source-agnostic parsers** — Windows (built-in), or write your own for any platform
+- **Multi-platform parsers** — Windows (PE binaries), Linux (ELF binaries, systemd, shared libs), or write your own
+- **Real-world validated** — 177,443 entities across 18 GB of data (Python 3.12 + Chrome + Ubuntu), zero PII
 - **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes (reserved)
 - **Cell-level provenance** — every entity carries source_version_id, confidence, observed_time, marking
 - **HYGEIA integration** — PII sanitization as a pipeline phase, not an afterthought
 - **FTS5 full-text search** — auto-synced via triggers on insert/update/delete
 - **Checkpoint/resume** — crash at phase N, resume from phase N
-- **20 tests** — schema, query, diff, pipeline, HYGEIA, provenance, security
+- **21 tests** — schema, query, diff, pipeline, HYGEIA, provenance, security, both parsers
 - **CI** — GitHub Actions: pytest (3.10/3.12/3.13 x ubuntu/windows), ruff, mypy, bandit
 
 ---
