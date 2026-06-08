@@ -36,7 +36,7 @@ Marking lifecycle: UNCLASSIFIED → PII (scanner flags) → REDACTED (HYGEIA san
 | file_id | INTEGER | FK to files |
 | bundle_id | TEXT | Bundle identifier |
 | executable_name | TEXT | Binary name |
-| arch | TEXT | arm64e, x86_64, x86, arm64, unknown |
+| arch | TEXT | x86, x64, arm64, unknown |
 | code_sign_flags | TEXT | Signing flags |
 | team_id | TEXT | Team identifier |
 | linked_dylibs | TEXT | JSON array |

@@ -3,9 +3,9 @@
 ## icarus build
 
 ```bash
-icarus build --source /path/to/rootfs --output intel.db
-icarus build -s /path/to/rootfs -o intel.db --parser ios
-icarus build -s /path/to/rootfs -o intel.db --fresh
+icarus build --source /path/to/data --output intel.db
+icarus build -s /path/to/data -o intel.db --parser windows
+icarus build -s /path/to/data -o intel.db --fresh
 icarus build -s /path/to/app -o raw.db --parser windows --skip-hygeia
 ```
 
@@ -13,7 +13,7 @@ icarus build -s /path/to/app -o raw.db --parser windows --skip-hygeia
 |------|-------|-------------|
 | `--source` | `-s` | Path to data source (required) |
 | `--output` | `-o` | Output database path (required) |
-| `--parser` | `-p` | Parser to use (default: `ios`). Available: `ios`, `windows` |
+| `--parser` | `-p` | Parser to use (default: `windows`). Available: `windows`, or any custom parser |
 | `--fresh` | | Ignore checkpoints, rebuild from scratch |
 | `--skip-hygeia` | | Skip HYGEIA sanitization. Output will contain raw unsanitized data. Logs `hygeia_skipped=true` to database metadata and prints a loud warning. |
 
@@ -25,7 +25,7 @@ Supports checkpoint/resume — re-run the same command to continue an interrupte
 
 ```bash
 icarus query intel.db --stats
-icarus query intel.db --search "backboardd"
+icarus query intel.db --search "config"
 icarus query intel.db --search "sandbox" --table daemons
 icarus query intel.db --sql "SELECT label FROM daemons WHERE sandbox_profile IS NULL"
 ```

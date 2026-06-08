@@ -1,19 +1,14 @@
 # Parsers
 
-ICARUS ships with two parsers. Write custom parsers for any platform.
+ICARUS ships with a Windows parser. Write custom parsers for any platform.
 
 ## Built-In Parsers
 
 | Parser | Name | What It Parses |
 |--------|------|---------------|
-| **iOS** | `ios` | iOS rootfs — Mach-O binaries, launchd plists, entitlements, kexts, frameworks, sandbox profiles |
-| **Windows** | `windows` | Windows application directories — PE binaries (EXE/DLL), architecture detection, DLL cataloguing |
+| **Windows** | `windows` | Windows application directories — PE binaries (EXE/DLL), architecture detection (x86/x64/arm64), DLL cataloguing |
 
 ```bash
-# iOS (default)
-icarus build --source ./rootfs --output intel.db --parser ios
-
-# Windows
 icarus build --source "C:\Program Files\MyApp" --output app.db --parser windows
 ```
 
@@ -87,7 +82,7 @@ icarus build --source /mnt/rootfs --output linux.db --parser linux
 | `name` | Yes | Parser identifier (used in CLI `--parser` flag) |
 | `description` | Yes | Human-readable description |
 | `identify(source)` | Yes | Return True if this parser handles the source |
-| `get_required_tools()` | Yes | External tools needed (e.g., `["ipsw", "ldid"]`) |
+| `get_required_tools()` | Yes | External tools needed (e.g., `["readelf", "aapt"]`) |
 | `extract_entities(source, db_path)` | Yes | Main extraction — walk source, populate database |
 | `extract_relationships(source, db_path)` | Yes | Map FK relationships between entities |
 | `verify(db_path)` | Optional | Quality gates after extraction |

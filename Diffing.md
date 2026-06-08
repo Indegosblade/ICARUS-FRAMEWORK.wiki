@@ -24,7 +24,7 @@ icarus diff old.db new.db --output report.md
 ```python
 from icarus.core.differ import IcarusDiffer, DiffCategory
 
-with IcarusDiffer("v26.0.db", "v26.4.db") as d:
+with IcarusDiffer("v1.0.db", "v2.0.db") as d:
     # Full diff — includes structural analysis automatically
     results = d.full_diff()
     
@@ -65,9 +65,9 @@ Track new dangerous entitlements across versions:
 
 ```python
 results = d.entitlement_diff(dangerous_keys=[
-    "com.apple.private.security.no-sandbox",
-    "task_for_pid-allow",
-    "platform-application",
+    "debug-permission",
+    "admin-override",
+    "skip-validation",
 ])
 ```
 

@@ -45,7 +45,7 @@ icarus diff old.db new.db
 
 ## Core Features (v1.1.0)
 
-- **Source-agnostic parsers** — iOS (reference), Windows, or write your own
+- **Source-agnostic parsers** — Windows (built-in), or write your own for any platform
 - **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes (reserved)
 - **Cell-level provenance** — every entity carries source_version_id, confidence, observed_time, marking
 - **HYGEIA integration** — PII sanitization as a pipeline phase, not an afterthought
@@ -61,8 +61,8 @@ icarus diff old.db new.db
 Normalized relational model with 8 entity tables, 2 FTS indexes, 3 intelligence views, and cell-level provenance:
 
 - **files** — every file (path, size, sha256, type)
-- **binaries** — Mach-O/PE metadata (bundle ID, arch, code signing)
-- **daemons** — launch daemons/agents (label, program, mach services, sandbox)
+- **binaries** — executable metadata (bundle ID, arch, code signing)
+- **daemons** — services and daemons (label, program, registered services, sandbox)
 - **entitlements** — per-binary entitlement key-value pairs
 - **sandbox_profiles/sandbox_rules** — sandbox operations and filters
 - **kexts** — kernel extensions (IOKit classes, user clients)
