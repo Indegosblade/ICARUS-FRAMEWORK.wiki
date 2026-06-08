@@ -1,10 +1,10 @@
 # ICARUS
 
-**Modular intelligence framework for structured data analysis.**
+**An ontology framework that maps hidden relationships in structured data.**
 
-Build normalized databases from filesystem sources, query them with FTS5 full-text search, and diff across versions to track what changed.
+Build normalized databases from any structured source, query them with FTS5 full-text search, diff across versions to track what changed, and sanitize output with HYGEIA before sharing.
 
-**Author:** [@Indegosblade](https://github.com/Indegosblade)
+**Author:** [@Indegosblade](https://github.com/Indegosblade) | **Version:** v1.1.0 | **Python:** 3.10+ | **License:** PolyForm Noncommercial
 
 ---
 
@@ -13,15 +13,23 @@ Build normalized databases from filesystem sources, query them with FTS5 full-te
 ```bash
 git clone https://github.com/Indegosblade/icarus-framework.git
 cd icarus-framework
-pip install .
+pip install -e .
 
+# Build (HYGEIA sanitization runs automatically)
 icarus build --source /path/to/rootfs --output intel.db
+
+# Build without sanitization (raw output)
+icarus build --source /path/to/rootfs --output raw.db --skip-hygeia
+
+# Query
 icarus query intel.db --stats
 icarus query intel.db --search "backboardd"
+
+# Diff
 icarus diff old.db new.db
 ```
 
-Python 3.9+. Zero pip dependencies.
+**Dependencies:** [HYGEIA](https://github.com/Indegosblade/HYGEIA) (installed automatically).
 
 ---
 
@@ -31,21 +39,35 @@ Python 3.9+. Zero pip dependencies.
 |---------|---------|
 | `icarus build` | Parse a filesystem into a normalized SQLite database |
 | `icarus query` | Full-text search, raw SQL, stats, pre-built intelligence queries |
-| `icarus diff` | Compare two databases -- find added, removed, changed entities |
+| `icarus diff` | Compare two databases — five-category diff with structural analysis |
+
+---
+
+## Core Features (v1.1.0)
+
+- **Source-agnostic parsers** — iOS (reference), Windows, or write your own
+- **Five-category diffing** — additions, deletions, property changes, structural changes, resolution changes (reserved)
+- **Cell-level provenance** — every entity carries source_version_id, confidence, observed_time, marking
+- **HYGEIA integration** — PII sanitization as a pipeline phase, not an afterthought
+- **FTS5 full-text search** — auto-synced via triggers on insert/update/delete
+- **Checkpoint/resume** — crash at phase N, resume from phase N
+- **20 tests** — schema, query, diff, pipeline, HYGEIA, provenance, security
+- **CI** — GitHub Actions: pytest (3.10/3.12/3.13 x ubuntu/windows), ruff, mypy, bandit
 
 ---
 
 ## Schema
 
-Normalized relational model with 8 entity tables and FTS5 search:
+Normalized relational model with 8 entity tables, 2 FTS indexes, 3 intelligence views, and cell-level provenance:
 
-- **files** -- Every file in the filesystem (path, size, permissions, type, sha256)
-- **binaries** -- Mach-O/ELF metadata (bundle ID, arch, code signing, linked dylibs)
-- **daemons** -- Launch daemons/agents (label, program, mach services, sandbox profile)
-- **entitlements** -- Per-binary entitlement key-value pairs
-- **sandbox_profiles** -- Sandbox rules (operations, filters, network/mach-lookup access)
-- **kexts** -- Kernel extensions (IOKit classes, user clients, dependencies)
-- **frameworks** -- System frameworks (public/private, exported symbol counts)
+- **files** — every file (path, size, sha256, type)
+- **binaries** — Mach-O/PE metadata (bundle ID, arch, code signing)
+- **daemons** — launch daemons/agents (label, program, mach services, sandbox)
+- **entitlements** — per-binary entitlement key-value pairs
+- **sandbox_profiles/sandbox_rules** — sandbox operations and filters
+- **kexts** — kernel extensions (IOKit classes, user clients)
+- **frameworks** — system frameworks (public/private)
+- **versions** — ingest run tracking (run_id, parser, timestamps)
 
 Pre-built views: `v_sandbox_escape_surface`, `v_kernel_attack_surface`, `v_test_binaries`
 
@@ -53,7 +75,7 @@ Pre-built views: `v_sandbox_escape_surface`, `v_kernel_attack_surface`, `v_test_
 
 ## Pages
 
-- [[Schema]] -- Full table definitions and relationships
-- [[CLI-Reference]] -- All commands, flags, and examples
-- [[Parsers]] -- Writing custom parsers for non-iOS sources
-- [[Diffing]] -- Cross-version comparison and report generation
+- [[Schema]] — Full table definitions, provenance columns, and relationships
+- [[CLI-Reference]] — All commands, flags, and examples
+- [[Parsers]] — Built-in parsers and writing custom ones
+- [[Diffing]] — Five-category cross-version comparison

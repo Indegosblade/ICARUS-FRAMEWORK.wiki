@@ -6,16 +6,18 @@
 icarus build --source /path/to/rootfs --output intel.db
 icarus build -s /path/to/rootfs -o intel.db --parser ios
 icarus build -s /path/to/rootfs -o intel.db --fresh
+icarus build -s /path/to/app -o raw.db --parser windows --skip-hygeia
 ```
 
 | Flag | Short | Description |
 |------|-------|-------------|
 | `--source` | `-s` | Path to data source (required) |
 | `--output` | `-o` | Output database path (required) |
-| `--parser` | `-p` | Parser to use (default: `ios`) |
+| `--parser` | `-p` | Parser to use (default: `ios`). Available: `ios`, `windows` |
 | `--fresh` | | Ignore checkpoints, rebuild from scratch |
+| `--skip-hygeia` | | Skip HYGEIA sanitization. Output will contain raw unsanitized data. Logs `hygeia_skipped=true` to database metadata and prints a loud warning. |
 
-Supports checkpoint/resume -- re-run the same command to continue an interrupted build.
+Supports checkpoint/resume — re-run the same command to continue an interrupted build.
 
 ---
 
@@ -50,3 +52,5 @@ icarus diff old.db new.db --output report.md
 | `old` | | Older database (positional) |
 | `new` | | Newer database (positional) |
 | `--output` | `-o` | Write report to file (default: stdout) |
+
+The diff report includes all five categories: additions, deletions, property changes, structural changes, and (reserved) resolution changes.

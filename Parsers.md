@@ -1,37 +1,93 @@
 # Parsers
 
-ICARUS ships with an iOS parser. Write custom parsers for any platform.
+ICARUS ships with two parsers. Write custom parsers for any platform.
 
-## Built-In: iOS Parser
+## Built-In Parsers
 
-Walks an iOS rootfs and populates all schema tables: files, binaries (Mach-O), daemons (launchd plists), entitlements, kexts, and frameworks.
+| Parser | Name | What It Parses |
+|--------|------|---------------|
+| **iOS** | `ios` | iOS rootfs — Mach-O binaries, launchd plists, entitlements, kexts, frameworks, sandbox profiles |
+| **Windows** | `windows` | Windows application directories — PE binaries (EXE/DLL), architecture detection, DLL cataloguing |
+
+```bash
+# iOS (default)
+icarus build --source ./rootfs --output intel.db --parser ios
+
+# Windows
+icarus build --source "C:\Program Files\MyApp" --output app.db --parser windows
+```
 
 ## Writing a Custom Parser
 
-Subclass `BaseParser`:
+Subclass `BaseParser` and implement four methods:
 
 ```python
 from icarus.parsers.base import BaseParser
 from pathlib import Path
 import sqlite3
+from typing import Any, Dict
 
 class LinuxParser(BaseParser):
-    name = "linux"
 
-    def parse(self, source: Path, conn: sqlite3.Connection):
+    @property
+    def name(self) -> str:
+        return "linux"
+
+    @property
+    def description(self) -> str:
+        return "Linux rootfs or application directory"
+
+    def identify(self, source: Path) -> bool:
+        """Return True if this parser handles this source."""
+        return (source / "etc").is_dir()
+
+    def get_required_tools(self) -> list:
+        return []
+
+    def extract_entities(self, source: Path, db_path: Path) -> Dict[str, Any]:
+        """Walk the source, extract entities into the database."""
+        conn = sqlite3.connect(str(db_path))
+        count = 0
         for f in source.rglob("*"):
             if f.is_file():
+                rel = "/" + str(f.relative_to(source)).replace("\\", "/")
                 conn.execute(
-                    "INSERT INTO files (path, filename, size, file_type) VALUES (?,?,?,?)",
-                    (str(f.relative_to(source)), f.name, f.stat().st_size, self.detect_type(f))
+                    "INSERT OR IGNORE INTO files (path, filename, size, file_type) VALUES (?,?,?,?)",
+                    (rel, f.name, f.stat().st_size, "other")
                 )
+                count += 1
         conn.commit()
+        conn.close()
+        return {"files": count}
+
+    def extract_relationships(self, source: Path, db_path: Path) -> Dict[str, Any]:
+        """Map relationships between entities."""
+        return {"linked": 0}
 ```
 
-Place it in `icarus/parsers/` and import it in `__init__.py`.
+### Register It
 
-## Usage
+In `icarus/parsers/__init__.py`:
+
+```python
+from icarus.parsers.linux import LinuxParser
+PARSERS["linux"] = LinuxParser
+```
+
+### Use It
 
 ```bash
-icarus build --source /path/to/rootfs --output intel.db --parser linux
+icarus build --source /mnt/rootfs --output linux.db --parser linux
 ```
+
+## Parser Interface
+
+| Method | Required | Purpose |
+|--------|----------|---------|
+| `name` | Yes | Parser identifier (used in CLI `--parser` flag) |
+| `description` | Yes | Human-readable description |
+| `identify(source)` | Yes | Return True if this parser handles the source |
+| `get_required_tools()` | Yes | External tools needed (e.g., `["ipsw", "ldid"]`) |
+| `extract_entities(source, db_path)` | Yes | Main extraction — walk source, populate database |
+| `extract_relationships(source, db_path)` | Yes | Map FK relationships between entities |
+| `verify(db_path)` | Optional | Quality gates after extraction |
