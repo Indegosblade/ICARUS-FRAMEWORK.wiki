@@ -9,7 +9,5 @@ ICARUS extracts entities from structured data sources, maps their relationships 
 - [[Parser Ecosystem]] — Manifests, registry, testing harness, catalog
 - [[Schema Reference]] — Database tables, views, FTS indexes
 - [[Query Reference]] — Intelligence views, FTS search, SQL patterns
-- [[Diffing]] — Cross-version diff categories and usage
-- [[Entity Resolution]] — Atom/Bag/EventLog resolution model
 - [[STIX Export]] — STIX 2.1 mapping and CLI usage
 - [[Validation Results]] — Test run data
