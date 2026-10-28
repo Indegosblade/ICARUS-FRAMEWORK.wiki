@@ -2,31 +2,16 @@
 
 The parser ecosystem manages, validates, and tests parsers at scale.
 
-## Why the parser is the extension point
+## Parser contract
 
-A parser is the **only** source-specific code in ICARUS. Everything downstream of it —
-the normalized schema, FTS5 search, the cross-version differ, entity resolution, STIX
-2.1 export, and the fail-closed HYGEIA sanitizer — is schema-driven and source-agnostic.
-Write a parser that emits rows into the entity tables and you inherit all of it for
-free. That is the leverage, and it is the reason the parser is where the interesting
-work lives.
+A parser translates a source format into the supported schema. Existing downstream
+components operate on those rows according to their own mappings: FTS indexes cover
+files, daemons, and atoms; STIX and diff support defined entity types; resolution
+requires an atom projection. Adding a table alone does not add all integrations.
 
-**What a parser's output gets, with zero additional code:**
-
-| You emit… | You get for free |
-|-----------|------------------|
-| Rows in any entity table (`files`, `binaries`, `daemons`, …) | Full-text search (FTS5), STIX export, sanitization, and structural/natural-key diffing across versions |
-| Temporal `observations` (event rows with a subject + `event_type` + JSON payload) | Time-diffing via `observation_diff` — "what events appeared/changed since the last run" |
-| An entity type registered in `ATOM_PROJECTIONS` (a few lines of declarative SQL) | **Cross-source resolution** — the resolver clusters "the same entity across two different builds" into one canonical identity |
-
-So a new capability is, at minimum, one parser (source-specific), plus optionally one
-atom projection (to make a new entity type resolvable). The amount of engine you plug
-into dwarfs the amount of code you write.
-
-**"If done right"** means modeling the source into entities, relationships, and
-observations — not just dumping file rows. A parser that only lists files gets search
-and diffing; a parser that models *what the source actually is* lights up resolution
-and temporal analysis on data whose shape you defined minutes ago.
+Model entities, relationships, and observations explicitly. Validate new mappings,
+source trust boundaries, and failure cases with fixtures. Sanitization runs under
+the configured policy and does not prove universal absence of private data.
 
 ## Building your own
 
@@ -43,7 +28,7 @@ Parsers are first-class to author and, crucially, to keep private:
 
 Give your manifest a `specificity` and the detection contest slots it in automatically
 (see below); pass the 4-gate harness and it earns production tier. Full walkthrough:
-[about/PARSERS.md](../about/PARSERS.md).
+[about/PARSERS.md](https://github.com/Indegosblade/ICARUS-FRAMEWORK/blob/main/about/PARSERS.md).
 
 ## Components
 
@@ -61,16 +46,23 @@ Schema: `icarus/parsers/schema/parser_manifest.schema.json`
 
 ### 2. Parser Registry
 
-The registry holds all parser instances and their manifests. Registration is automatic: every concrete `BaseParser` subclass found anywhere under `icarus/parsers/` — including local-only parsers in the gitignored `icarus/parsers/private/` package — is discovered and registered at import time, and an installed distribution can advertise additional parsers through the `icarus.parsers` entry-point group. There is no hand-maintained list of parsers to keep in sync; discovery and manifest-load failures are logged rather than silently swallowed. See [about/PARSERS.md](../about/PARSERS.md) for the registration walkthrough.
+The registry holds all parser instances and their manifests. Registration is automatic: every concrete `BaseParser` subclass found anywhere under `icarus/parsers/` — including local-only parsers in the gitignored `icarus/parsers/private/` package — is discovered and registered at import time, and an installed distribution can advertise additional parsers through the `icarus.parsers` entry-point group. There is no hand-maintained list of parsers to keep in sync; discovery and manifest-load failures are logged rather than silently swallowed. See [about/PARSERS.md](https://github.com/Indegosblade/ICARUS-FRAMEWORK/blob/main/about/PARSERS.md) for the registration walkthrough.
 
-When `icarus build` runs without `--parser`, the registry runs a **detection contest**:
+When `icarus build` runs without `--parser`, the registry collects one shared
+sample of at most 5,000 tree entries and 4 MiB of file content, then runs a
+**detection contest**:
 
 1. Every registered parser's `identify()` runs against the source
 2. Parsers that return True are candidates
 3. Candidates sorted by specificity (lower wins), then confidence (higher wins)
 4. Winner becomes the active parser
 
-This means CloudTrail (specificity 5) always beats Windows (20) which always beats generic (100). If you write a parser with specificity 10, it automatically slots between CloudTrail and Windows.
+The source tree is traversed once and symlinked directories are not followed.
+If either sample budget is exhausted, ICARUS refuses to select from incomplete
+evidence and requests an explicit `--parser`. Supplying `--parser` bypasses the
+detection sample.
+
+Among matching candidates, CloudTrail (specificity 5) precedes Windows (20), which precedes generic (100). If you write a parser with specificity 10, it automatically slots between CloudTrail and Windows.
 
 ### 3. Two-Tier Catalog
 
@@ -101,7 +93,11 @@ the opened descriptor before reading. Symlinks remain visible as metadata rows
 without dereferencing their targets; special files are skipped with a warning;
 filesystem surrogate bytes are escaped before SQLite binding. JSON
 recursion/memory failures skip one file, and compressed tar inspection has a
-64 MiB decompressed-data ceiling.
+64 MiB decompressed-data ceiling. ZIP member listing is skipped before Python's
+eager central-directory parser runs when the archive exceeds 64 MiB, its central
+directory exceeds 8 MiB, it declares more than 10,000 entries, or its ZIP/ZIP64
+metadata is malformed. The archive itself is still cataloged and a warning
+explains why its members were not listed.
 
 ### 4. Test Harness
 
@@ -109,8 +105,8 @@ recursion/memory failures skip one file, and compressed tar inspection has a
 
 | Gate | What It Checks |
 |------|---------------|
-| **Golden output** | Entity counts match saved baseline (tests/golden/*.json) |
-| **Idempotency** | Second run over same data adds zero new entities |
+| **Golden output** | Entity counts match the packaged saved baseline |
+| **Idempotency** | A second entity + relationship run leaves all parser output unchanged |
 | **Schema conformance** | Parser only writes to tables declared in its manifest |
 | **Zero-PII** | HYGEIA verify_clean passes on the output database |
 
@@ -118,7 +114,12 @@ recursion/memory failures skip one file, and compressed tar inspection has a
 icarus parser test windows
 ```
 
-All 8 production parsers pass all 4 gates; the 1 candidate parser is under evaluation.
+The compact fixture corpus and golden files ship with ICARUS, so the command
+works from an installed wheel without access to the repository's `tests/` tree.
+
+Run the harness against the installed revision to verify its declared fixtures.
+Production tier records a parser's declared qualification; it does not guarantee
+behavior for every source. The macOS parser remains candidate-tier.
 
 ## Quality Tiers
 

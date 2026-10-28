@@ -1,6 +1,9 @@
 # Validation Results
 
-Test run data from actual pipeline executions against real directories and firmware images.
+Historical results from recorded pipeline executions against specific directories
+and firmware images. Version labels identify the original experiments; counts and
+claims below are preserved as historical evidence, not current release validation.
+See the [documentation index](https://github.com/Indegosblade/ICARUS-FRAMEWORK/blob/main/docs/README.md) for current operating contracts.
 
 ## v1.4.0 — Cross-source entity resolution
 
@@ -19,7 +22,7 @@ Every binary and daemon observed under both source versions merged into one cano
 
 ## v1.4.0 — Resolver calibration & real-drift validation
 
-Coverage was extended to five entity types (binaries, daemons, frameworks, kexts, files) and the merge threshold was **measured** rather than guessed, via a controlled-perturbation harness (`python -m icarus.core.resolver_eval`) that runs the real resolver over atoms with known ground-truth labels. Full methodology and the decision live in [docs/RESOLVER_CALIBRATION.md](../docs/RESOLVER_CALIBRATION.md).
+Coverage was extended to five entity types (binaries, daemons, frameworks, kexts, files) and the merge threshold was **measured** rather than guessed, via a controlled-perturbation harness (`python -m icarus.core.resolver_eval`) that runs the real resolver over atoms with known ground-truth labels. Full methodology and the decision live in [docs/RESOLVER_CALIBRATION.md](https://github.com/Indegosblade/ICARUS-FRAMEWORK/blob/main/docs/RESOLVER_CALIBRATION.md).
 
 **Real two-dump stress test.** Two dumps built from real `/usr/bin` ELF binaries — dump A (50 binaries) and dump B = A with *real* controlled drift (recompile = appended bytes → a real SHA-256 change at the same name/path; rename; 10 genuinely-new; 10 deleted) — were run through the full pipeline (`icarus build` ×2 → `icarus resolve`) and scored against the exact ground truth:
 
